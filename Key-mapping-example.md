@@ -1,5 +1,7 @@
 Here's an example of mapping a few useful functions using [which-key](https://github.com/folke/which-key.nvim): 
 
+![image](https://github.com/terje/simctl.nvim/assets/6210/f08ad1fe-d7b0-467d-b678-503a0bbfe6c0)
+
 ```lua
 require("which-key").register {
   ["<leader>ib"] = { require("simctl.api").boot, "Boot Simulator" },
