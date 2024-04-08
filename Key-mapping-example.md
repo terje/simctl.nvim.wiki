@@ -20,6 +20,8 @@ require("which-key").register {
     "Open URL",
   },
   ["<leader>iu"] = { require("simctl.api").uninstall, "Uninstall app" },
+  ["<leader>ia"] = { require("simctl.api").ui.toggleAppearance, "Toggle appearance" },
+  ["<leader>ic"] = { require("simctl.api").ui.setContentSize, "Set content size" },
 }
 
 ```
