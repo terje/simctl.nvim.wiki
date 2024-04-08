@@ -1,6 +1,6 @@
 Here's an example of mapping a few useful functions using [which-key](https://github.com/folke/which-key.nvim): 
 
-![Screenshot of the which-key plugin in NeoVim showing the shortcuts defined in the which-key config below](https://github.com/terje/simctl.nvim/assets/6210/f08ad1fe-d7b0-467d-b678-503a0bbfe6c0)
+<img width="598" alt="Screenshot of the which-key plugin in NeoVim showing the shortcuts defined in the which-key config below" src="https://github.com/terje/simctl.nvim/assets/6210/757fe36e-260f-462e-94a6-71c3992aff42">
 
 ```lua
 require("which-key").register {
