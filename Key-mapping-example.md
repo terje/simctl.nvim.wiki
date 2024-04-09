@@ -23,5 +23,63 @@ require("which-key").register {
   ["<leader>ia"] = { require("simctl.api").ui.toggleAppearance, "Toggle appearance" },
   ["<leader>ic"] = { require("simctl.api").ui.setContentSize, "Set content size" },
 }
+```
 
+You might want to default to the _booted_ device to automatically affect the Simulator you are working in rather than having to pick a Simulator every time. Note that if you have several Simulators booted this will pick one of them, seemingly at random. 🤷‍♂️
+
+```lua
+local simctlArgs = { deviceId = "booted" }
+
+wk.register {
+  ["<leader>ib"] = { require("simctl.api").boot, "Boot Simulator" },
+  ["<leader>is"] = { require("simctl.api").shutdown, "Shut down Simulator" },
+  ["<leader>il"] = {
+    function()
+      require("simctl.api").launch(simctlArgs)
+    end,
+    "Launch app",
+  },
+  ["<leader>it"] = {
+    function()
+      require("simctl.api").terminate(simctlArgs)
+    end,
+    "Terminate app",
+  },
+  ["<leader>io"] = {
+    function()
+      vim.ui.input({ prompt = "URL: " }, function(url)
+        if not url then
+          return
+        end
+        simctlArgs.url = url
+        require("simctl.api").openurl(simctlArgs)
+      end)
+    end,
+    "Open URL",
+  },
+  ["<leader>iu"] = {
+    function()
+      require("simctl.api").uninstall(simctlArgs)
+    end,
+    "Uninstall app",
+  },
+  ["<leader>ia"] = {
+    function()
+      require("simctl.api").ui.toggleAppearance(simctlArgs)
+    end,
+    "Toggle appearance",
+  },
+  ["<leader>ic"] = {
+    function()
+      require("simctl.api").ui.setContentSize(simctlArgs)
+    end,
+    "Set content size",
+  },
+  ["<leader>ic+"] = {
+    function()
+      require("simctl.api").ui.increaseContentSize(simctlArgs)
+    end,
+    "Set content size",
+  },
+}
 ```
