@@ -69,17 +69,41 @@ wk.register {
     end,
     "Toggle appearance",
   },
-  ["<leader>ic"] = {
-    function()
-      require("simctl.api").ui.setContentSize(simctlArgs)
-    end,
-    "Set content size",
-  },
   ["<leader>ic+"] = {
     function()
       require("simctl.api").ui.increaseContentSize(simctlArgs)
     end,
-    "Set content size",
+    "Increase content size",
+  },
+  ["<leader>ic-"] = {
+    function()
+      require("simctl.api").ui.decreaseContentSize(simctlArgs)
+    end,
+    "Decrease content size",
+  },
+  ["<leader>icr"] = {
+    function()
+      local simctl = require "simctl.api"
+      simctlArgs.size = simctl.ui.ContentSize.LARGE
+      simctl.ui.setContentSize(simctlArgs)
+    end,
+    "Default content size",
+  },
+  ["<leader>icm"] = {
+    function()
+      local simctl = require "simctl.api"
+      simctlArgs.size = simctl.ui.ContentSize.EXTRA_EXTRA_EXTRA_LARGE
+      simctl.ui.setContentSize(simctlArgs)
+    end,
+    "Max content size",
+  },
+  ["<leader>ica"] = {
+    function()
+      local simctl = require "simctl.api"
+      simctlArgs.size = simctl.ui.ContentSize.ACCESSIBILITY_EXTRA_EXTRA_EXTRA_LARGE
+      simctl.ui.setContentSize(simctlArgs)
+    end,
+    "Max accessibility content size",
   },
 }
 ```
