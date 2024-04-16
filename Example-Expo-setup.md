@@ -92,10 +92,6 @@ wk.register {
 
 Now when I press `<leader>me`, simctl.nvim prompts me to boot up a Simulator if one is not already running. After that, Expo starts in a tmux pane and runs my app on the booted Simulator. `<leader>mr` sends a reload `r` to the Expo runner without me having to leave NeoVim but I can also interact with the runner in the usual way in the separate tmux pane. If I need a hard refresh I can run `<leader>mq` to quit Expo Go before running again, or `<leader>mu` to uninstall Expo Go completely from the device.
 
-## Expanding with a quit action
-
-Sometimes just restarting the Expo Go app is not enough, so I have a separate action in `expo.lua` for uninstalling before restarting:
-
 ## Monorepo
 
 Coming soon...
