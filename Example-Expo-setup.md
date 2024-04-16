@@ -96,4 +96,88 @@ The above example uses the async/await pattern that simctl.nvim uses internally.
 
 ## Monorepo
 
-Coming soon...
+To make this work in a monorepo containing several Expo app we need to expand the runner slightly. First, add three helper functions:
+
+```lua
+local map = function(tbl, func)
+  local newtbl = {}
+  for i, v in ipairs(tbl) do
+    newtbl[i] = func(v)
+  end
+  return newtbl
+end
+
+--- Select app name in a monorepo from a list
+-- Looks for all apps under ./apps directory
+-- @param callback function to call with selected app slug
+local selectApp = function(callback)
+  local scan = require "plenary.scandir"
+  local apps = scan.scan_dir("./apps", { hidden = false, depth = 1, only_dirs = true })
+  local slugs = map(apps, function(v)
+    return v:match "([^/]-)/?$"
+  end)
+
+  vim.ui.select(slugs, { prompt = "Select app" }, function(selected)
+    callback(selected)
+  end)
+end
+
+local selectAppAndRun = function()
+  local simctl = require("simctl.api")
+  local aw = require("simctl.lib.async")
+
+  aw.async(function()
+    -- Quit expo go if it is running
+    local success, apps = aw.await(function(cb)
+      simctl.listapps({ deviceId = "booted" }, cb)
+    end)
+    if not success then
+      vim.notify("Error listing apps", vim.log.levels.ERROR)
+      return
+    end
+    if findAppByBundleIdentifier(apps, "host.exp.Exponent") then
+      aw.await(function(cb)
+        simctl.terminate({ deviceId = "booted", appId = "host.exp.Exponent" }, cb)
+      end)
+    end
+
+    -- Select app from monorepo and run it using Vimux
+    vim.schedule(function()
+      selectApp(function(slug)
+        vim.cmd("VimuxRunCommand 'yarn " .. slug .. ":start --ios'")
+      end)
+    end)
+  end)
+end
+```
+
+And then update the `M.run` function to use the new `selectAppAndRun` helper:
+
+```lua
+M.run = function()
+  if vim.g.VimuxRunnerIndex then
+    vim.cmd "VimuxInterruptRunner"
+  end
+
+  local simctl = require("simctl.api")
+  local aw = require("simctl.lib.async")
+
+  aw.async(function()
+    -- Check if we have a booted device to run on, boot one if not
+    local _, devices = aw.await(simctl.list)
+    if not hasBootedDevice(devices) then
+      local success = aw.await(function(cb)
+        simctl.boot({}, cb)
+      end)
+      if not success then
+        -- No device was selected, cancel
+        return
+      end
+    end
+
+    selectAppAndRun()
+  end)
+end
+```
+
+The same which-key shortcuts as above will still work the same, except now you get a selector for which app you want to run before Expo kicks off.
