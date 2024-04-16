@@ -6,140 +6,96 @@ Using NeoVim for developing Expo apps works great, but as with VS Code, I often 
 
 ## A solution
 
-In my personal setup I combine [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim) with simctl.nvim to provide a dev setup for Expo that I can trigger with shortcuts. I've made a simple module in `~/.config/nvim/lua/user/expo.lua`. You can place this anywhere and adjust your import accordingly:
+In my personal setup I combine [vimux](https://github.com/preservim/vimux) with simctl.nvim to provide a dev setup for Expo that I can trigger with shortcuts. If you don't use tmux you could use a tool like [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim) for instance, but I have found the tmux integration to be the most stable.
+
+I've set up Vimux to reuse the same tmux pane by giving it a fixed `VimuxRunnerName`, and I want my code and my runner to be side by side:
+```
+vim.g.VimuxRunnerName = "vimuxout"
+vim.g.VimuxOrientation = "h"
+```
+
+I've made a simple module in `~/.config/nvim/lua/user/expo.lua` with some Expo-specific run tasks. You can place this anywhere and adjust your import accordingly. This uses yarn, so adjust the commands if you use npm or other tools.
 
 ```lua
 local M = {}
 
-local slug = "myapp"
-
---- Kill yarn app process
-local kill = function(callback)
-  vim.schedule(function()
-    vim.fn.jobstart("kill $(pgrep -f 'yarn ' .. slug .. ':start')", {
-      on_exit = callback,
-    })
-  end)
-end
-
---- Run expo app using Yarn
-local run = function()
-  kill(function()
-    local terminal = require "toggleterm"
-    terminal.toggle()
-    terminal.exec("yarn ' .. slug .. ':start")
-  end)
-end
-
 --- Quit Expo Go on running iOS Simulators
+-- @param callback function to call when command finishes
 M.quit = function(callback)
-  require("simctl.api").terminate({ appId = "host.exp.Exponent" }, callback)
+  require("simctl.api").terminate({ deviceId = "booted", appId = "host.exp.Exponent" }, callback)
+end
+
+--- Uninstall Expo Go from running iOS Simulators
+-- @param callback function to call when command finishes
+M.uninstall = function(callback)
+  require("simctl.api").uninstall({ deviceId = "booted", appId = "host.exp.Exponent" }, callback)
+end
+
+--- Send the reload command r to Expo Go running in a Vimux window
+M.reload = function()
+  vim.cmd("VimuxRunCommand 'r'")
+end
+
+--- Helper function to check if we have a booted device up and running
+local hasBootedDevice = function(deviceList)
+  for _, device in ipairs(deviceList) do
+    if device.state == "Booted" then
+      return true
+    end
+  end
+  return false
 end
 
 M.run = function()
-  M.quit(function()
-    run(slug)
+  -- Stop the Expo Go process if it is running
+  if vim.g.VimuxRunnerIndex then
+    vim.cmd "VimuxInterruptRunner"
+  end
+
+  local simctl = require "simctl.api"
+  local aw = require("simctl.lib.async")
+  aw.async(function()
+    -- Check if we have a booted device to run on, boot one if not
+    local _, devices = aw.await(simctl.list)
+    if not hasBootedDevice(devices) then
+      local success = aw.await(function(cb)
+        simctl.boot({}, cb)
+      end)
+      if not success then
+        -- No device was selected, cancel
+        return
+      end
+    end
+
+    -- Run the app
+    vim.schedule(function()
+      vim.cmd("VimuxRunCommand 'yarn start --ios'")
+    end)
   end)
 end
 
 return M
 ```
 
-I can now assign this to a shortcut using [which-key.nvim](https://github.com/folke/which-key.nvim):
+I can now assign these actions to shortcuts using [which-key.nvim](https://github.com/folke/which-key.nvim):
 
 ```lua
-require("which-key").register(["<leader>me"] = { require("user.expo").run, "Expo Run" }))
+local wk = require("which-key")
+
+wk.register {
+  ["<leader>me"] = { require("user.expo").run, "Expo Run" },
+  ["<leader>mq"] = { require("user.expo").quit, "Quit Expo Go" },
+  ["<leader>mr"] = { require("user.expo").reload, "Expo Reload" },
+  ["<leader>mu"] = { require("user.expo").uninstall, "Expo Go Uninstall" },
+}
 ```
 
-When I run the shortcut, any running Expo Go app is quit automatically, a floating terminal window is opened and a new Expo server is run. I can then press `i` in the normal way to run this app on the iOS Simulator again. In this way, I can completely restart the running app without having to touch the Simulator with the mouse.
+Now when I press `<leader>me`, simctl.nvim prompts me to boot up a Simulator if one is not already running. After that, Expo starts in a tmux pane and runs my app on the booted Simulator. `<leader>mr` sends a reload `r` to the Expo runner without me having to leave NeoVim but I can also interact with the runner in the usual way in the separate tmux pane. If I need a hard refresh I can run `<leader>mq` to quit Expo Go before running again, or `<leader>mu` to uninstall Expo Go completely from the device.
 
 ## Expanding with a quit action
 
 Sometimes just restarting the Expo Go app is not enough, so I have a separate action in `expo.lua` for uninstalling before restarting:
 
-```lua
---- Uninstall Expo Go from running iOS Simulators
-M.uninstall = function(callback)
-  require("simctl.api").uninstall({ appId = "host.exp.Exponent" }, callback)
-end
-```
-
-This can then be triggered with another shortcut:
-```lua
-require("which-key").register(["<leader>mu"] = {
-  function()
-    local expo = require "user.expo"
-    expo.uninstall(function()
-      vim.fn.notify "Expo app uninstalled"
-      expo.run()
-    end)
-  end,
-  "Expo Uninstall & Run",
-})
-```
-
 ## Monorepo
 
-I work in a monorepo with several Expo apps, so my actual setup is slightly more complex. Here's a version that presents an app picker with the apps listed in the `./apps` folder:
-
-```lua
-local M = {}
-
---- Kill yarn app processes running from monorepo
-local kill = function(callback)
-  vim.schedule(function()
-    vim.fn.jobstart("kill $(pgrep -f 'yarn [^ ]+:start')", {
-      on_exit = callback,
-    })
-  end)
-end
-
---- Run expo app using Yarn
--- Starts yarn command with app name (eg `yarn app:start`)
--- @param appName string
-local run = function(appName)
-  kill(function()
-    local terminal = require "toggleterm"
-    terminal.toggle()
-    terminal.exec("yarn " .. appName .. ":start")
-  end)
-end
-
-local map = function(tbl, func)
-  local newtbl = {}
-  for i, v in ipairs(tbl) do
-    newtbl[i] = func(v)
-  end
-  return newtbl
-end
-
---- Select app name in a monorepo from a list
--- Looks for all apps under ./apps directory
--- @param callback function to call with selected app slug
-local selectApp = function(callback)
-  local scan = require "plenary.scandir"
-  local apps = scan.scan_dir("./apps", { hidden = false, depth = 1, only_dirs = true })
-  local slugs = map(apps, function(v)
-    return v:match "([^/]-)/?$"
-  end)
-
-  vim.ui.select(slugs, { prompt = "Select app" }, function(selected)
-    callback(selected)
-  end)
-end
-
---- Quit Expo Go on running iOS Simulators
-M.quit = function(callback)
-  require("simctl.api").terminate({ appId = "host.exp.Exponent" }, callback)
-end
-
-M.run = function()
-  selectApp(function(slug)
-    M.quit(function()
-      run(slug)
-    end)
-  end)
-end
-
-return M
-```
+Coming soon...
