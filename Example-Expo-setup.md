@@ -2,7 +2,7 @@
 
 ## The problem
 
-Using NeoVim for developing Expo apps works great, but as with VS Code, I often find myself Option-Tabbing over to the iOS Simulator and using the mouse to clumsily force quit the running Expo Go app. Sometimes I also need to start from scratch and have to go through the somewhat cumbersome delete and reinstall app process. Too many mouse clicks for my liking.
+Using NeoVim for developing Expo apps works great, but as with VS Code, I often find myself Command-Tabbing over to the iOS Simulator and using the mouse to clumsily force quit the running Expo Go app. Sometimes I also need to start from scratch and have to go through the somewhat cumbersome delete and reinstall app process. Too many mouse clicks for my liking.
 
 ## A solution
 
