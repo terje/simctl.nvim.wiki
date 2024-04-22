@@ -28,20 +28,18 @@ require("which-key").register {
 You might want to default to the _booted_ device to automatically affect the Simulator you are working in rather than having to pick a Simulator every time. Note that if you have several Simulators booted this will pick one of them, seemingly at random. 🤷‍♂️
 
 ```lua
-local simctlArgs = { deviceId = "booted" }
-
 wk.register {
   ["<leader>ib"] = { require("simctl.api").boot, "Boot Simulator" },
   ["<leader>is"] = { require("simctl.api").shutdown, "Shut down Simulator" },
   ["<leader>il"] = {
     function()
-      require("simctl.api").launch(simctlArgs)
+      require("simctl.api").launch({ deviceId = "booted" })
     end,
     "Launch app",
   },
   ["<leader>it"] = {
     function()
-      require("simctl.api").terminate(simctlArgs)
+      require("simctl.api").terminate({ deviceId = "booted" })
     end,
     "Terminate app",
   },
@@ -52,32 +50,32 @@ wk.register {
           return
         end
         simctlArgs.url = url
-        require("simctl.api").openurl(simctlArgs)
+        require("simctl.api").openurl({ deviceId = "booted" })
       end)
     end,
     "Open URL",
   },
   ["<leader>iu"] = {
     function()
-      require("simctl.api").uninstall(simctlArgs)
+      require("simctl.api").uninstall({ deviceId = "booted" })
     end,
     "Uninstall app",
   },
   ["<leader>ia"] = {
     function()
-      require("simctl.api").ui.toggleAppearance(simctlArgs)
+      require("simctl.api").ui.toggleAppearance({ deviceId = "booted" })
     end,
     "Toggle appearance",
   },
   ["<leader>ic+"] = {
     function()
-      require("simctl.api").ui.increaseContentSize(simctlArgs)
+      require("simctl.api").ui.increaseContentSize({ deviceId = "booted" })
     end,
     "Increase content size",
   },
   ["<leader>ic-"] = {
     function()
-      require("simctl.api").ui.decreaseContentSize(simctlArgs)
+      require("simctl.api").ui.decreaseContentSize({ deviceId = "booted" })
     end,
     "Decrease content size",
   },
@@ -85,7 +83,7 @@ wk.register {
     function()
       local simctl = require "simctl.api"
       simctlArgs.size = simctl.ui.ContentSize.LARGE
-      simctl.ui.setContentSize(simctlArgs)
+      simctl.ui.setContentSize({ deviceId = "booted" })
     end,
     "Default content size",
   },
@@ -93,7 +91,7 @@ wk.register {
     function()
       local simctl = require "simctl.api"
       simctlArgs.size = simctl.ui.ContentSize.EXTRA_EXTRA_EXTRA_LARGE
-      simctl.ui.setContentSize(simctlArgs)
+      simctl.ui.setContentSize({ deviceId = "booted" })
     end,
     "Max content size",
   },
@@ -101,7 +99,7 @@ wk.register {
     function()
       local simctl = require "simctl.api"
       simctlArgs.size = simctl.ui.ContentSize.ACCESSIBILITY_EXTRA_EXTRA_EXTRA_LARGE
-      simctl.ui.setContentSize(simctlArgs)
+      simctl.ui.setContentSize({ deviceId = "booted" })
     end,
     "Max accessibility content size",
   },
