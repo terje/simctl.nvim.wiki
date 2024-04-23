@@ -82,24 +82,30 @@ wk.register {
   ["<leader>icr"] = {
     function()
       local simctl = require "simctl.api"
-      simctlArgs.size = simctl.ui.ContentSize.LARGE
-      simctl.ui.setContentSize({ deviceId = "booted" })
+      simctl.ui.setContentSize({
+        deviceId = "booted",
+        size = simctl.ui.ContentSize.LARGE,
+      })
     end,
     "Default content size",
   },
   ["<leader>icm"] = {
     function()
       local simctl = require "simctl.api"
-      simctlArgs.size = simctl.ui.ContentSize.EXTRA_EXTRA_EXTRA_LARGE
-      simctl.ui.setContentSize({ deviceId = "booted" })
+      simctl.ui.setContentSize({
+        deviceId = "booted",
+        size = simctl.ui.ContentSize.EXTRA_EXTRA_EXTRA_LARGE,
+      })
     end,
     "Max content size",
   },
   ["<leader>ica"] = {
     function()
       local simctl = require "simctl.api"
-      simctlArgs.size = simctl.ui.ContentSize.ACCESSIBILITY_EXTRA_EXTRA_EXTRA_LARGE
-      simctl.ui.setContentSize({ deviceId = "booted" })
+      simctl.ui.setContentSize({
+        deviceId = "booted",
+        size = simctl.ui.ContentSize.ACCESSIBILITY_EXTRA_EXTRA_EXTRA_LARGE,
+      })
     end,
     "Max accessibility content size",
   },
