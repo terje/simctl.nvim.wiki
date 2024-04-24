@@ -67,6 +67,13 @@ wk.register {
     end,
     "Toggle appearance",
   },
+  ["<leader>ic"] = { " Content size" },
+  ["<leader>icc"] = {
+    function()
+      require("simctl.api").ui.setContentSize({ deviceId = "booted" })
+    end,
+    "Set content size",
+  },
   ["<leader>ic+"] = {
     function()
       require("simctl.api").ui.increaseContentSize({ deviceId = "booted" })
@@ -108,6 +115,32 @@ wk.register {
       })
     end,
     "Max accessibility content size",
+  },
+  ["<leader>im"] = { "󰱻 Biometry" },
+  ["<leader>ime"] = {
+    function()
+      local simctl = require "simctl.api"
+      simctl.biometry.toggleEnrollment({ deviceId = "booted" }, function(success, isEnrolled)
+        if (success) then
+          vim.notify("Biometry is now " .. (isEnrolled and "enrolled" or "disenrolled"))
+        end
+      end)
+    end,
+    "Toggle Biometry Enrollment",
+  },
+  ["<leader>ima"] = {
+    function()
+      local simctl = require "simctl.api"
+      simctl.biometry.authenticate({ deviceId = "booted", match = true })
+    end,
+    "Authenticate (matching)",
+  },
+  ["<leader>imb"] = {
+    function()
+      local simctl = require "simctl.api"
+      simctl.biometry.authenticate({ deviceId = "booted", match = false })
+    end,
+    "Authenticate (non-matching)",
   },
 }
 ```
